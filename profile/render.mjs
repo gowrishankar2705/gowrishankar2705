@@ -49,7 +49,7 @@ await card('streak',1280,240,()=>{const d=data.days;let run=0,best=0,end=0;d.for
  let i=d.length-1,cur=0;if(!d[i][1])i--;while(i>=0&&d[i][1]){cur++;i--}
  const first=new Date(d[0][0]).getUTCDay(),max=Math.max(1,...d.map(x=>x[1]));
  let o=d.map(([,c],k)=>{const p=k+first,hit=best&&k>end-best&&k<=end;return rect(30+Math.floor(p/7)*16,50+(p%7)*16,13,sq[c?Math.ceil(c/max*4):0],hit?1+(k-end+best)*Math.min(.3,5/best):null)}).join('');
- [['Total, last year',data.total],['Current streak',cur+' days'],['Longest streak',best+' days']].forEach(([l,v],k)=>{o+=txt(920,45+k*66,l,16,dim)+txt(920,73+k*66,String(v),26)});
+ [['Total, last year',data.total],['Current streak',cur+(cur===1?' day':' days')],['Longest streak',best+(best===1?' day':' days')]].forEach(([l,v],k)=>{o+=txt(920,45+k*66,l,16,dim)+txt(920,73+k*66,String(v),26)});
  return o+(best?txt(30,200,`Longest: ${d[end-best+1][0]} to ${d[end][0]}`,16,dim):'')+(cur?txt(450,200,`Current since ${d[i+1][0]}`,16,dim):'')},true);
 for(const [n] of cfg.links)await card('link-'+n.toLowerCase(),294,90,()=>icon(40,21)+txt(110,53,n,24));
 await card('footer',1280,150,()=>txt(40,45,'$ git push origin main',22)+Array.from({length:40},(_,i)=>rect(40+i*30,65,24,sq[3],.5+i*.1)).join('')+pop(4.8,txt(40,128,'Everything up-to-date',20,dim)));
