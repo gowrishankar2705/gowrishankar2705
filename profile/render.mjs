@@ -1,12 +1,11 @@
 import {readFileSync as read,writeFileSync as write,existsSync,mkdirSync,rmSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import sharp from 'sharp';
 import subset from 'subset-font';
 const cfg=JSON.parse(read('profile/config.json'));
 const sample=!existsSync('profile/data/github.json');
 const day=i=>new Date(Date.now()-(370-i)*864e5).toISOString().slice(0,10);
 const data=sample?{days:Array.from({length:371},(_,i)=>[day(i),(i*7919%11)%5]),total:742,stats:{Commits:480,PRs:24,Issues:9,Stars:3,Repos:12},langs:{Python:60,JavaScript:30,HTML:10}}:JSON.parse(read('profile/data/github.json'));
-const themes={light:['#FBF3EC','#EAD3CC','#1E0B0C','#7A5E5A',['#F1E2DD','#F7C6BF','#F08A80','#E1141A','#9A0B10']],dark:['#140A0B','#2E1A1C','#FBF3EC','#A98F8B',['#24100F','#5A0D12','#9A1218','#E1141A','#FF5A5E']]};
+const themes={light:['#F3F7FD','#D3DEEE','#0B1526','#55657E',['#E2EAF6','#B6CCF2','#6E9BEB','#1A63D6','#0B3D91']],dark:['#0A0F1A','#1C2840','#EEF3FB','#8B9BB4',['#131D2F','#0E2D5C','#1550A8','#2F81F7','#79B8FF']]};
 const font=read('node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let T,bg,line,fg,dim,sq,chars;
@@ -29,18 +28,14 @@ async function card(name,w,h,draw,uses){
 const G={G:['01110','10001','10000','10111','10001','10001','01110'],O:['01110','10001','10001','10001','10001','10001','01110'],W:['10001','10001','10001','10101','10101','11011','10001'],R:['11110','10001','10001','11110','10100','10010','10001'],I:['11111','00100','00100','00100','00100','00100','11111']};
 // Letters beyond G O W R I
 Object.assign(G,Object.fromEntries(Object.entries({A:'01110100011000111111100011000110001',B:'11110100011000111110100011000111110',C:'01111100001000010000100001000001111',D:'11110100011000110001100011000111110',E:'11111100001000011110100001000011111',F:'11111100001000011110100001000010000',H:'10001100011000111111100011000110001',J:'00111000100001000010000101001001100',K:'10001100101010011000101001001010001',L:'10000100001000010000100001000011111',M:'10001110111010110101100011000110001',N:'10001110011010110011100011000110001',P:'11110100011000111110100001000010000',Q:'01110100011000110001101011001001101',S:'01111100001000001110000010000111110',T:'11111001000010000100001000010000100',U:'10001100011000110001100011000101110',V:'10001100011000110001100010101000100',X:'10001100010101000100010101000110001',Y:'10001100010101000100001000010000100',Z:'11111000010001000100010001000011111'}).map(([k,v])=>[k,v.match(/.{5}/g)])));
-let face=null;
-if(existsSync('profile/avatar.jpg'))face=await sharp('profile/avatar.jpg').resize(40,40,{fit:'cover',position:'attention'}).grayscale().raw().toBuffer();
 rmSync('profile/cards',{recursive:true,force:true});mkdirSync('profile/cards',{recursive:true});
 await card('header',1280,420,()=>{let o='';
- if(face)face.forEach((v,i)=>{const d=T==='light'?255-v:v;const lv=v>225?0:Math.min(4,1+Math.floor(d/64));o+=rect(40+(i%40)*8.5,40+Math.floor(i/40)*8.5,7,sq[lv],(i%40+Math.floor(i/40))*.02)});
- else o+=txt(210,240,cfg.name[0],160,sq[3],'text-anchor="middle"');
- const n=[...cfg.name.toUpperCase()].slice(0,8),cols=n.length*6+1,s=Math.min(20,800/cols),x=430;
+ const n=[...cfg.name.toUpperCase()].slice(0,8),cols=n.length*6+1,s=Math.min(20,1000/cols),x=(1280-cols*s)/2;
  for(let c=0;c<cols;c++)for(let r=0;r<9;r++){const l=Math.floor((c-1)/6),k=(c-1)%6,on=c>0&&r>0&&r<8&&k<5&&G[n[l]]?.[r-1][k]==='1';
   const X=x+c*s,Y=80+r*s;o+=rect(X,Y,s-3,sq[0])+rect(X,Y,s-3,sq[(c*7+r*13)%5],null,'class="n"');
   if(on)o+=rect(X,Y,s-3,sq[3],1.8+c*.05)}
  o+=`<rect class="s" x="${x}" y="80" width="60" height="${9*s}" fill="#fff"/>`;
- return o+txt(x,320,cfg.role,32)+txt(x,362,cfg.location,22,dim)});
+ return o+txt(640,320,cfg.role,32,fg,'text-anchor="middle"')+txt(640,362,cfg.location,22,dim,'text-anchor="middle"')});
 await card('about',1280,300,()=>txt(40,50,'git log --graph',22,dim)+`<path d="M52 90V240" stroke="${sq[3]}" stroke-width="3"/>`+cfg.about.map(([m,d],i)=>pop(i*.6,rect(44,82+i*50,16,sq[3])+txt(84,97+i*50,createHash('sha1').update(m).digest('hex').slice(0,7),20,sq[3])+txt(200,97+i*50,(i?'':'(HEAD -> main) ')+m)+txt(1240,97+i*50,d,18,dim,'text-anchor="end"'))).join(''));
 const icon=(x,y)=>[0,1,2,3].map(i=>rect(x+(i%2)*26,y+Math.floor(i/2)*26,22,sq[i+1])).join('');
 await card('stack',1280,200,()=>cfg.stack.map((s,i)=>{const x=20+(i%8)*156,y=30+Math.floor(i/8)*160;return pop(i*.25,icon(x+52,y+20)+txt(x+76,y+120,s,16,fg,'text-anchor="middle"'))}).join(''));
